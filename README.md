@@ -21,7 +21,7 @@ Funciona como **skill** para o Claude (Claude Code e claude.ai) e como **guia** 
 | 🔗 **[Referências e ferramentas](docs/06-referencias-e-ferramentas.md)** | Mapa (parcial) para OWASP ASVS e API Top 10, e as ferramentas abertas que automatizam parte da prova |
 | 📚 **[Fontes e metodologia](docs/07-metodologia-das-fontes.md)** | As 124 fontes catalogadas uma a uma — tipo, data, a afirmação que cada uma sustenta, **limitações e correções** — e o CSV das 86 buscas |
 | 🧭 **[O método](docs/01-metodo.md)** | As 10 regras, as fases 0–7, a escala de severidade e os entregáveis |
-| 🔧 **[Padrões técnicos](docs/03-padroes-tecnicos.md)** | SQL de RLS/permissões, webhooks, SSRF, backup, rate limit, rito de migration |
+| 🔧 **[Padrões técnicos](docs/03-padroes-tecnicos.md)** | SQL de RLS/permissões, webhooks, SSRF, backup, rate limit, rito de migration, e os novos §5.9–5.11: **a bateria em camadas, os mutantes e a sentinela** |
 | 🔍 **[SonarQube](docs/04-sonarqube.md)** | Subir de graça, rodar e triar sem "zerar na marra" |
 | 🩹 **[Lições de campo](docs/05-licoes-de-campo.md)** | Falhas reais (anonimizadas) que viraram pontos do catálogo |
 | 📄 **[Modelos](templates/)** | Relatório, prompt de conserto, plano de incidentes (LGPD/ANPD) e registro de tratamento de dados |
@@ -65,6 +65,7 @@ Funciona como **skill** para o Claude (Claude Code e claude.ai) e como **guia** 
 4. **Brasil de verdade.** LGPD, Marco Civil, CDC e a Resolução nº 15/2024 da ANPD (3 dias úteis para comunicar incidente), com o modelo pronto.
 5. **Evidência com grau de confiança.** Cada ponto sai com resultado, evidência, ambiente (código, local, staging, produção), tipo de verificação e **limites da prova**. "Não verificado" é resposta honesta e aparece no placar.
 6. **Veredito GO / NO-GO** no fim, com o relatório e os erros do próprio auditor.
+7. **O verde de hoje é vigiado.** Bateria de testes em camadas, mutantes como a prova da prova, e uma sentinela semanal que re-mede as defesas no vivo ([§5.9–5.11](docs/03-padroes-tecnicos.md)).
 
 ## Base científica — e o que ela NÃO garante
 
