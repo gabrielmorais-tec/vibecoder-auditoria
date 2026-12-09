@@ -56,3 +56,36 @@ Tabela fechada (RLS sem policy, revoke de anon/authenticated) com `user_id`, `ip
 4. Página com centenas de requisições: lazy por viewport e passo de quadros (9,6 MB/404 req → 214 KB/16 req em campo).
 
 ---
+
+### 5.9 A bateria em camadas (o que roda a cada mudança)
+
+Teste solto não segura auditoria: o que segura é a bateria inteira, em camadas, rodando no CI a cada push. Camadas de referência (de um produto real que chegou ao fim do pente-fino com ~8.000 testes de unidade/comportamento em ~420 arquivos — o tamanho não é a meta; a meta é cada comportamento de segurança ter um teste que reprova sem ele):
+
+1. **Unidade e comportamento**: a suíte da aplicação (front, edges com o HTTP mockado NA BORDA, funções puras) + typecheck estrito (`noUncheckedIndexedAccess`).
+2. **Guardas (checks)**: scripts que MEDEM artefatos e falham o CI — a superfície anon enumerada das migrations e conferida contra a declarada, as promessas da landing contra o produto real, docs com data e receita de verificação, o conjunto de deploy, os tipos das edges. Guarda mede; não explica em prosa.
+3. **Stack local que RECUSA produção**: dump schema-only do vivo + seed (varrido por segredos antes de commitar), com trava explícita contra ref de produção. Nela rodam o e2e, o fuzzing da OpenAPI (Schemathesis), as matrizes de autorização (rota × papel; recurso × papel) e a bateria de ataques de pagamento.
+4. **Provas de migration pelo rito** (§5.7): pré-condição + prova de ida e volta em subtransação desfeita.
+5. **Mutantes** (§5.10): a prova da prova.
+6. **Vigilância contínua no ar** (§5.11): o verde de hoje vigiado toda semana.
+7. **A vigia da vigia**: a própria sentinela tem a sua suíte (num caso real, ~650 testes só dos coletores e checks da vigia) — o instrumento também erra (regra 2).
+
+### 5.10 Mutantes — a prova da prova
+
+Prova que nunca reprovou não prova nada (regra 4). Todo detector novo é sabotado de propósito:
+
+- **Runner genérico de ~40 linhas**: uma lista de `[nome, trecho-exato-original, trecho-mutado]`; para cada mutante, troca o trecho no alvo, roda o teste, e o teste TEM de reprovar; o alvo é restaurado no fim, mesmo com erro; antes de tudo, o original tem de passar. Trecho que não existe no alvo é erro do mutante, não "mutante morto".
+- **Mutante que o teste deixa passar** = prova vácua (conserte a prova) OU equivalente de verdade — e então é DECLARADO, com justificativa de uma linha, e esperado passar. Equivalente não declarado é prova vácua até prova em contrário.
+- **Em migrations, mute as duas direções**: o conserto (o revoke some, o ramo mínimo vaza um campo a mais, o teto sobe) E o estado de ANTES (a pré-condição tem de travar quando o banco não está como a medição viu).
+- **Mutante de comportamento vale mais que de texto**: o mutante é reprovado pelo RESULTADO errado (série com 12 dias em vez de 14, faixa em UTC, `>` no lugar de `>=`), não por um grep no fonte.
+- Ordem de grandeza de um caso real: ~30 mutantes numa migration de ACL (3 equivalentes declarados), ~10 por edge sensível, ~5 no front da mesma feature — todos mortos; o único que sobreviveu sem declaração virou um teste novo que o matou.
+
+### 5.11 Vigilância contínua — a sentinela
+
+O relatório do pente-fino é um retrato; o que impede o verde de apodrecer é uma vigia que roda sozinha (CI agendado — independe de máquina ligada) e entrega por canal independente (push/alerta, não um log que ninguém abre):
+
+- **Regressão semanal + sinais diários**: o catálogo inteiro vira um placar por bloco; cada ponto automatizável vira um check re-rodável.
+- **"Não-medido" é um estado visível, nunca verde falso**: todo coletor tem controle de cegueira — o varredor que não enxerga NADA (zero funções, zero rotas) reprova a si mesmo em vez de reportar "nenhum problema".
+- **As defesas aplicadas viram medição viva**: uma função no banco (executável só pelo papel de serviço) re-mede as policies, os grants e as constraints que os consertos criaram. Se alguém derrubar uma defesa — um `create or replace` que ressuscita um grant, uma policy afrouxada — a vigia acusa na semana, com o nome da defesa.
+- **Validade de credencial vigiada**: a vigia guarda as datas de expiração dos tokens e alerta ~14 dias ANTES de vencer — a rede deixa de ser reativa (gritar depois que o backup quebrou por token morto) e vira proativa.
+- **Vermelho de severidade alta abre issue sozinho** no tracker, com a condição de fechamento executável.
+- **Evolução só por código revisado**: a vigia nunca se automodifica por IA; check novo entra pelo mesmo rito do resto.

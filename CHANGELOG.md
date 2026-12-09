@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0 · 08/12/2026
+Método reforçado com o fim de um pente-fino completo num produto real (nenhum ponto novo no catálogo):
+- **§5.9 A bateria em camadas**: unidade/comportamento + guardas que medem + stack local que recusa produção + provas de migration + mutantes + vigilância contínua, com ordens de grandeza reais (~8.000 testes de aplicação em ~420 arquivos, ~650 testes da própria vigia).
+- **§5.10 Mutantes — a prova da prova**: runner genérico `[nome, trecho, mutação]`, equivalentes DECLARADOS, mutantes nas duas direções da migration (o conserto e a pré-condição), mutante de comportamento > mutante de texto.
+- **§5.11 Vigilância contínua — a sentinela**: regressão semanal + sinais diários, "não-medido" como estado visível (nunca verde falso, com controle de cegueira), defesas re-medidas no banco vivo por função só do papel de serviço, vigia de validade de credencial (~14 dias antes de vencer), issue automática em vermelho alto, evolução só por código revisado.
+- **10 lições de campo novas** (§8 e docs/05): `create or replace` preserva o ACL; anti-enumeração por resposta constante + balde por hash; ordem de deploy de migration que fecha superfície usada pelo front antigo; cerca SSRF com parser IPv6 real e resolvedor sempre presente; fail-open escondido no erro de leitura; filtro de data por faixa (painel ~85× mais barato); dimensionar pelo painel (CPU-ms/req é o número portável); laço fechado acha o teto, não o dia; token de capability atrás de borda com limite; uso único se prova sob corrida.
+
 ## 1.7.0 · 02/12/2026
 Fontes consolidadas e auditadas:
 - **`docs/fontes/`**: o registro completo (124 fontes, com tipo, data, afirmação sustentada e limitações, mais as seções de correções, não relocalizadas e afirmações sem fonte) e o CSV das 86 buscas (1.702 resultados, 1.567 títulos).
